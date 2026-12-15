@@ -110,8 +110,7 @@ form{display:grid;gap:14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:1
 <button type="button" class="link" id="addSet">Add another set</button></fieldset>
 <p id="verdict" aria-live="polite"></p>
 <label>Note (optional)<input id="f-note" maxlength="120" placeholder="Best shot, worst excuse"></label>
-<div class="two"><label>Added by<select id="f-by"><option>Rob</option><option>Steve</option><option>Shane</option><option>Jack</option></select></label>
-<label id="pinL">Group PIN<input id="f-pin" inputmode="numeric" autocomplete="off" maxlength="20"></label></div>
+<label>Added by<select id="f-by"><option>Rob</option><option>Steve</option><option>Shane</option><option>Jack</option></select></label>
 <p id="msg" role="alert"></p>
 <div class="two"><button type="button" id="cancel">Cancel</button><button class="go" id="save">Save result</button></div>
 <button type="button" class="link" id="del" hidden>Delete this result</button>
@@ -229,7 +228,7 @@ const sync=s=>$('sync').textContent=s;
 async function call(body){const r=await fetch(SHEET_ENDPOINT+(body?'':'?t='+Date.now()),body?{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}:{});const j=JSON.parse(await r.text());if(!j.ok){const e=new Error(j.error||'unknown');e.server=true;throw e}return j}
 function take(j){base=clean(j.matches);store.set('cache',base);sync('Live from the shared sheet. Last checked '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+'.')}
 let busy=Promise.resolve();
-const flush=()=>busy=busy.catch(()=>{}).then(async()=>{while(queue.length){const q=queue[0];take(await call({...q,pin:store.get('pin','')}));queue=queue.filter(x=>x!==q);store.set('queue',queue)}});
+const flush=()=>busy=busy.catch(()=>{}).then(async()=>{while(queue.length){const q=queue[0];take(await call(q));queue=queue.filter(x=>x!==q);store.set('queue',queue)}});
 async function load(){
  if(!SHEET_ENDPOINT){sync(queue.length?'Shared saving is not switched on yet. Results you add stay on this phone.':pl(SEED.length,'result')+' loaded from Playtomic. Shared saving is not switched on yet.');return}
  sync('Checking for new results.');
@@ -246,11 +245,10 @@ function parse(){const r=raw();while(r.length&&!r.at(-1)[0]&&!r.at(-1)[1])r.pop(
  const sets=r.map(s=>s.map(Number));if(sets.some(s=>s[0]+s[1]===0))return{err:"A set can't finish 0-0."};return{sets}}
 function verdict(){const p=parse();$('verdict').textContent=p.err?'':(m=>m.win<0?`Draw, ${m.s[0]}-${m.s[1]} in sets`:`${T[m.win]} win ${m.s[m.win]}-${m.s[1-m.win]}`)(judge({sets:p.sets}))}
 function open(m){editing=m||null;warned='';$('dlgT').textContent=m?'Edit result':'Add a result';$('save').textContent=m?'Save changes':'Save result';$('del').hidden=!m;$('del').textContent='Delete this result';
- $('f-date').value=m?.date||today();$('f-date').max=today();$('f-note').value=m?.note||'';$('f-by').value=store.get('by','Rob');$('f-pin').value=store.get('pin','');$('pinL').hidden=!SHEET_ENDPOINT;$('solo').hidden=!!SHEET_ENDPOINT;$('msg').textContent='';
+ $('f-date').value=m?.date||today();$('f-date').max=today();$('f-note').value=m?.note||'';$('f-by').value=store.get('by','Rob');$('solo').hidden=!!SHEET_ENDPOINT;$('msg').textContent='';
  nSets=Math.max(3,m?.sets.length||0);grid(m?.sets);$('dlg').showModal()}
 async function commit(op){
- store.set('by',$('f-by').value);store.set('pin',$('f-pin').value.trim());
- if(SHEET_ENDPOINT&&!$('f-pin').value.trim()){$('msg').textContent='Enter the group PIN.';return}
+ store.set('by',$('f-by').value);
  queue.push(op);store.set('queue',queue);$('save').disabled=$('del').disabled=true;$('save').textContent='Saving';
  try{if(SHEET_ENDPOINT)await flush();else sync('Saved on this phone. Shared saving is not switched on yet.');$('dlg').close()}
  catch(e){if(e.server){queue=queue.filter(x=>x!==op);store.set('queue',queue);$('msg').textContent=e.message}else{$('dlg').close();sync('No connection. Saved on this phone, and it will send next time you open the page with signal.')}}

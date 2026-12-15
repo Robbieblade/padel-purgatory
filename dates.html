@@ -63,8 +63,8 @@ h1{font-size:clamp(42px,11vw,84px);margin:10px 0 18px;max-width:16ch;text-wrap:b
 .wk button{padding:0 2px;min-height:44px;border:0;font-size:15px;border-radius:6px}.wk .col{color:var(--soft);min-height:36px}.wk .day{text-align:left;white-space:nowrap}.wk .day{font-weight:400}.wk .we{font-weight:700}
 .wk .c{background:var(--panel);font-size:19px;min-height:48px}.wk .c.G{background:var(--G)}.wk .c.A{background:var(--A)}.wk .c.R{background:var(--R)}.wk .c:disabled{opacity:.35;cursor:default}
 .wk .c:not(.G,.A,.R) .sy{visibility:hidden}
-#send{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--rule);padding:12px 0;margin-top:22px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
-#send p{grid-column:1/-1}#pin{min-height:48px;width:100%;font:400 17px/1.2 "Sofia Sans",system-ui,sans-serif;color:inherit;background:var(--panel);border:2px solid var(--rule);border-radius:8px;padding:0 12px}
+#send{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--rule);padding:12px 0;margin-top:22px;display:grid;gap:10px;align-items:center}
+#send p{grid-column:1/-1}
 #paint[hidden]{display:none}footer{background:var(--court);color:#fff;margin-top:56px;padding:26px 0 34px}
 </style>
 <section id="mine" aria-labelledby="h-m"><h2 id="h-m">Mark your dates</h2>
@@ -75,7 +75,7 @@ h1{font-size:clamp(42px,11vw,84px);margin:10px 0 18px;max-width:16ch;text-wrap:b
 <div id="brush" role="group" aria-label="Colour"><button class="G" data-b="G"><span class="sy"></span> Good to go</button><button class="A" data-b="A"><span class="sy"></span> Could work</button><button class="R" data-b="R"><span class="sy"></span> No go</button></div>
 <div class="quick"><button data-q="work">Work hours red</button><button data-q="eve">Evenings green</button><button data-q="we">Weekends green</button><button data-q="copy">Repeat first full week</button><button data-q="rest">Fill gaps red</button><button data-q="clear">Clear all</button><button data-q="undo" id="undo" disabled>Undo</button></div>
 <div><div id="cal"></div>
-<form id="send"><p id="msg" role="status" class="small"></p><input id="pin" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="Group PIN" aria-label="Group PIN"><button class="go">Send my dates</button></form></div>
+<form id="send"><p id="msg" role="status" class="small"></p><button class="go">Send my dates</button></form></div>
 </div></section></main>
 <footer><div class="wrap"><p id="sync" role="status"></p></div></footer>
 <script src="config.js"></script>
@@ -130,7 +130,7 @@ function paint(){$('names').innerHTML=P.map(p=>`<button data-n="${p}" aria-press
  for(const c of $('cal').querySelectorAll('.c')){const v=m[c.dataset.k]||'',[d,s]=c.dataset.k.split('|');c.className='c '+v;c.setAttribute('aria-label',`${nice(new Date(d+'T12:00'))} ${SN[s]}: ${TXT[v]}`)}
  for(const b of $('brush').children)b.setAttribute('aria-pressed',b.dataset.b===brush);
  $('undo').disabled=!undo.length;const left=slots.filter(q=>!m[q.k]).length;
- $('pin').hidden=!URL_;if(!busy)$('msg').textContent=note||(left?`${left} of ${slots.length} slots not marked.`:'Every slot marked.')+(draft[me]&&URL_?' Not sent yet.':'')+(URL_?'':" Shared saving isn't switched on yet, so these stay on this phone.")}
+ if(!busy)$('msg').textContent=note||(left?`${left} of ${slots.length} slots not marked.`:'Every slot marked.')+(draft[me]&&URL_?' Not sent yet.':'')+(URL_?'':" Shared saving isn't switched on yet, so these stay on this phone.")}
 let busy=false,note='';
 function set(keys,v){const old={...marks(me)},m={...old};undo.push([me,old]);if(undo.length>30)undo.shift();for(const k of keys)v?m[k]=v:delete m[k];put(m)}
 function put(m){draft[me]=m;store.set('draft',draft);note='';sel=null;render()}
@@ -160,12 +160,11 @@ function take(j){server={dates:j.dates||{},seen:j.seen||{}};store.set('dcache',s
 async function load(){if(!URL_){sync('Shared saving is not switched on yet. Dates stay on this phone.');return}try{take(await call());render()}catch(e){sync("Can't reach the shared sheet. Showing the last dates this phone saw.")}}
 $('send').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const name=me,m=marks(name),out={};for(const q of slots)if(m[q.k])out[q.k]=m[q.k];
  if(!URL_){note="Saved on this phone only. Shared saving isn't switched on yet.";paint();return}
- const pin=$('pin').value.trim();if(!pin){note='Enter the group PIN.';paint();return}store.set('pin',pin);
  busy=true;$('msg').textContent='Sending.';const was=JSON.stringify(draft[name]);
- try{take(await call({action:'dates',pin,name,slots:out}));if(JSON.stringify(draft[name])===was){delete draft[name];store.set('draft',draft)}note='Sent. Change them and send again any time.'}
+ try{take(await call({action:'dates',name,slots:out}));if(JSON.stringify(draft[name])===was){delete draft[name];store.set('draft',draft)}note='Sent. Change them and send again any time.'}
  catch(x){note=x.server?x.message:'No connection. Your dates are safe on this phone. Try again when you have signal.'}
  busy=false;render()});
-$('pin').value=store.get('pin','');build();render();load();
+build();render();load();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&URL_&&!busy)load()});
 }</script>
 </body></html>

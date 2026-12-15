@@ -4,8 +4,8 @@
  * 2. Deploy > New deployment > Web app
  *      Execute as: Me      Who has access: Anyone
  * 3. Copy the /exec URL into SHEET_ENDPOINT in config.js.
- * 4. Open the Settings tab in the sheet and type a group PIN in B1.
- *    Change it there any time. Only share it with Steve, Shane and Jack.
+ * There is no PIN: anyone with the link can add, edit or delete.
+ * Deleted results stay in the sheet, marked yes in the Deleted column.
  *
  * The first load fills the sheet with the first nine results.
  * You can correct scores by hand in the sheet. Rob & Steve's games come first.
@@ -31,9 +31,6 @@ function doGet() {
 function doPost(e) {
   return locked(function () {
     var d = JSON.parse(e.postData.contents), m = d.match || {};
-    var pin = groupPin();
-    if (!pin) throw new Error('No group PIN yet. Rob needs to add one in the Settings tab of the sheet.');
-    if (String(d.pin).trim() !== pin) throw new Error('Wrong PIN. Try again.');
     if (d.action === 'dates') { saveDates(d); SpreadsheetApp.flush(); return everything(); }
     if (!/^[a-z0-9]{1,30}$/.test(m.id)) throw new Error('That result has a bad ID.');
 
@@ -53,6 +50,7 @@ function doPost(e) {
       }).join(' ');
       if (row < 0) {
         row = sh.getLastRow() + 1;
+        if (row > 1000) throw new Error('The results sheet is full.');
         if (row > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 100);
       }
       var r = sh.getRange(row, 1, 1, HEAD.length);
@@ -63,16 +61,6 @@ function doPost(e) {
     SpreadsheetApp.flush();
     return everything();
   });
-}
-
-function groupPin() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName('Settings');
-  if (!sh) {
-    sh = ss.insertSheet('Settings');
-    sh.getRange(1, 1, 1, 2).setNumberFormat('@');
-    sh.getRange(1, 1, 1, 2).setValues([['Group PIN (type it in B1)', '']]);
-  }
-  return sh.getRange(1, 2, 1, 1).getDisplayValues()[0][0].trim();
 }
 
 function locked(fn) {
@@ -119,7 +107,6 @@ var PLAYERS = ['Rob', 'Steve', 'Shane', 'Jack'];
 var SLOTS = { M: 'Morning', A: 'Afternoon', E: 'Evening' };
 
 function everything() {
-  groupPin(); // makes the Settings tab on first load
   var a = readDates(datesTab());
   return { ok: true, matches: readAll(tab()), dates: a.dates, seen: a.seen };
 }

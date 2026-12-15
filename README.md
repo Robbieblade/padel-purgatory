@@ -15,7 +15,8 @@ Rob & Steve v Shane & Jack. The running league table.
 1. Make a new Google Sheet, then Extensions > Apps Script. Paste in `Code.gs`.
 2. Deploy > New deployment > Web app. Execute as **Me**, access **Anyone**.
 3. Paste the `/exec` URL into `SHEET_ENDPOINT` in `config.js`.
-4. In the sheet, open the Settings tab and type a group PIN in B1. Never put it in this public repo.
+
+There is no PIN, so anyone with the link can add, edit or delete.
 
 ## Scoring
 Three points for a win, one for a draw. Most sets wins; equal sets is a draw.
