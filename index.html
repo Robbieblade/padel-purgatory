@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Padel Purgatory</title>
+<meta name="description" content="Rob and Steve v Shane and Jack. The running league table.">
+<meta property="og:title" content="Padel Purgatory">
+<meta property="og:description" content="Rob and Steve v Shane and Jack. Who's on top?">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231a4fc4'/%3E%3Cpath d='M0 16h32' stroke='%23fff' stroke-width='2'/%3E%3Ccircle cx='20' cy='10' r='6' fill='%23dcf53c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Colour meanings are fixed: orange = Rob & Steve, mint = Shane & Jack, ball yellow = where it stands now */
+:root{color-scheme:light dark;--court:light-dark(#1a4fc4,#123a96);--bg:light-dark(#fff,#0a1a45);--ink:light-dark(#0d1f4f,#f2f5ff);--soft:light-dark(#4a5985,#b3c0e8);--rule:light-dark(#cfd8f0,#2b4080);--panel:light-dark(#eaf0ff,#11265e);--rs:light-dark(#d9530b,#ff9a5c);--sj:light-dark(#0b8772,#5fe3c4);--ball:#dcf53c;--head:"Sofia Sans Extra Condensed","Arial Narrow",Impact,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Sofia Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1040px;margin:auto;padding:0 18px}
+h1,h2,h3,p{margin:0}h1,h2,.num{font-family:var(--head);font-weight:800;line-height:1}
+h2{font-size:38px;margin-bottom:16px}section{padding:44px 0 0}
+.so{margin-top:14px;max-width:62ch}.so b{font-weight:700}.nw{white-space:nowrap}.small{font-size:15px;color:var(--soft)}
+button{font:700 17px/1 "Sofia Sans",system-ui,sans-serif;min-height:48px;padding:0 20px;border-radius:8px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer}
+button.go{background:var(--ball);border-color:var(--ball);color:#0d1f4f}
+:focus-visible{outline:3px solid #ff9a5c;outline-offset:3px}
+.mk{display:inline-block;width:.72em;height:.72em;flex:none;background:var(--rs);border-radius:50%}.mk.sj{background:var(--sj);border-radius:2px}.mk.d{background:var(--soft);border-radius:1px;transform:rotate(45deg) scale(.85)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--court);color:#fff;padding:10px 0 30px}
+nav{display:flex;align-items:center;gap:4px 20px;font-size:17px}nav b{margin-right:auto;font-size:19px}nav a{color:#fff;min-height:44px;display:flex;align-items:center;text-decoration:none;border-bottom:3px solid transparent}nav a[aria-current]{border-color:var(--ball);font-weight:700}
+h1{font-size:clamp(46px,12vw,92px);margin:10px 0 18px;max-width:14ch;text-wrap:balance}
+#court{display:block;width:100%;height:clamp(300px,50vw,430px);touch-action:manipulation}
+#court text{font-family:"Sofia Sans",system-ui,sans-serif;fill:#fff}
+#read{min-height:3em;margin-top:8px}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;margin-top:6px}.key span{display:flex;align-items:center;gap:7px}
+header .mk{background:#ff9a5c}header .mk.sj{background:#5fe3c4}header .mk.d{background:#fff}header .mk.ball{background:var(--ball)}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+</style>
+<header><div class="wrap">
+<nav><b>Padel Purgatory</b><a href="index.html" aria-current="page">Table</a><a href="dates.html">Next game</a></nav>
+<h1 id="title">Who's on top?</h1>
+<svg id="court" role="img" aria-label="Running games difference after each match"></svg>
+<div class="key"><span><i class="mk"></i>Rob &amp; Steve win</span><span><i class="mk sj"></i>Shane &amp; Jack win</span><span><i class="mk d"></i>Draw</span><span><i class="mk ball"></i>Where it stands now</span></div>
+<p id="read" class="so" aria-live="polite"></p>
+<p id="soCourt" class="so"></p>
+<div class="acts"><button class="go" data-add>Add a result</button><button id="share">Share the table</button></div>
+</div></header>
+
+<main class="wrap">
+<style>
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:14px;font-weight:600;color:var(--soft);text-align:right;padding:0 0 8px}
+td{text-align:right;padding:16px 0;border-top:2px solid var(--rule);font-size:18px}
+th:first-child,td:first-child{text-align:left}
+td:first-child{font-weight:700}td:first-child span{display:inline-flex;align-items:center;gap:8px}
+td.pts{font:800 40px/1 var(--head)}
+table{table-layout:fixed}th:first-child{width:30%}th:nth-child(n+6){width:14%}
+@media(max-width:480px){td{font-size:16px}td:first-child{line-height:1.2}td:first-child span{align-items:baseline}}
+</style>
+<section aria-labelledby="h-t"><h2 id="h-t">League table</h2>
+<table><thead><tr><th scope="col">Team</th><th scope="col"><abbr title="Played">P</abbr></th><th scope="col"><abbr title="Won">W</abbr></th><th scope="col"><abbr title="Drawn">D</abbr></th><th scope="col"><abbr title="Lost">L</abbr></th><th scope="col">Sets</th><th scope="col">Games</th><th scope="col">Pts</th></tr></thead><tbody id="table"></tbody></table>
+<p class="small so">Three points for a win, one for a draw. Sets and Games show the difference. Level on points goes to sets difference, then games.</p></section>
+
+<style>
+.hh{display:grid;gap:18px}.hh .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.hh .num{font-size:34px;width:1.5em}.hh .num:last-child{text-align:right}.hh .lab{font-weight:600;text-align:center}
+.bar{display:flex;gap:4px;height:16px;margin-top:5px}.bar i{background:var(--rs);border-radius:8px 0 0 8px}.bar i+i{background:var(--sj);border-radius:0 2px 2px 0}.bar.nil{background:var(--rule);border-radius:4px}
+.sides{display:flex;justify-content:space-between;font-weight:700;margin-bottom:14px}.sides span{display:flex;align-items:center;gap:8px}
+</style>
+<section aria-labelledby="h-h"><h2 id="h-h">Head to head</h2>
+<div class="sides"><span><i class="mk"></i>Rob &amp; Steve</span><span>Shane &amp; Jack<i class="mk sj"></i></span></div>
+<div class="hh" id="hh"></div><p class="so" id="soHh"></p></section>
+
+<style>
+.rec{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 36px;margin:0}
+.rec div{border-top:2px solid var(--rule);padding:14px 0 18px}.rec dt{font-weight:600;color:var(--soft);font-size:15px}
+.rec dd{margin:0}.rec .num{font-size:40px;margin:4px 0}.rec .who{font-weight:700;display:flex;align-items:center;gap:8px}
+</style>
+<section aria-labelledby="h-r"><h2 id="h-r">Records</h2><dl class="rec" id="rec"></dl></section>
+
+<style>
+ol{list-style:none;margin:0;padding:0}
+#list li{border-top:2px solid var(--rule);padding:14px 0;display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center}
+#list .sets{font:800 34px/1 var(--head);display:flex;gap:16px;flex-wrap:wrap}
+#list .who{font-weight:700;display:flex;align-items:center;gap:8px}
+#list button{grid-row:1/4;grid-column:2;min-height:44px;padding:0 14px;font-size:15px;border-color:var(--rule)}
+#more{margin-top:8px}footer{background:var(--court);color:#fff;margin-top:56px;padding:26px 0 34px}footer button{margin-top:14px}
+</style>
+<section aria-labelledby="h-l"><h2 id="h-l">Every result</h2><p class="small" style="margin:-8px 0 14px">Rob &amp; Steve's score comes first in each set.</p>
+<ol id="list"></ol><button id="more" hidden>Show every match</button></section>
+</main>
+<footer><div class="wrap"><p id="sync" role="status"></p><button class="go" data-add>Add a result</button></div></footer>
+
+<style>
+dialog{border:0;border-radius:14px;padding:22px 20px;width:min(94vw,460px);max-height:94dvh;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(5 14 44/.7)}dialog h2{font-size:34px}
+label,legend{font-weight:600;font-size:15px}fieldset{border:0;margin:0;padding:0}
+input,select{font:400 17px/1.2 "Sofia Sans",system-ui,sans-serif;color:inherit;background:var(--panel);border:2px solid var(--rule);border-radius:8px;min-height:48px;width:100%;padding:0 12px;margin-top:4px;appearance:none}
+form{display:grid;gap:14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#grid{display:grid;gap:8px;align-items:center;margin-top:6px}#grid b{font-size:15px;line-height:1.2;display:flex;gap:7px;align-items:baseline}#grid small{text-align:center;font-size:14px;color:var(--soft)}
+#grid input{text-align:center;font:800 32px/1 var(--head);padding:0;margin:0;height:58px}
+#verdict{font-weight:700;min-height:1.5em}#msg{font-weight:600;color:var(--rs)}#msg:empty{display:none}
+.link{border:0;padding:0;min-height:44px;text-decoration:underline;font-size:15px;justify-self:start}
+</style>
+<dialog id="dlg" aria-labelledby="dlgT"><form id="form" novalidate>
+<h2 id="dlgT" style="margin:0">Add a result</h2>
+<p id="solo" class="small" hidden>Shared saving isn't switched on yet, so this will only show on your phone for now.</p>
+<label>Date played<input type="date" id="f-date" required></label>
+<fieldset><legend>Games in each set</legend><div id="grid"></div>
+<button type="button" class="link" id="addSet">Add another set</button></fieldset>
+<p id="verdict" aria-live="polite"></p>
+<label>Note (optional)<input id="f-note" maxlength="120" placeholder="Best shot, worst excuse"></label>
+<div class="two"><label>Added by<select id="f-by"><option>Rob</option><option>Steve</option><option>Shane</option><option>Jack</option></select></label>
+<label id="pinL">Group PIN<input id="f-pin" inputmode="numeric" autocomplete="off" maxlength="20"></label></div>
+<p id="msg" role="alert"></p>
+<div class="two"><button type="button" id="cancel">Cancel</button><button class="go" id="save">Save result</button></div>
+<button type="button" class="link" id="del" hidden>Delete this result</button>
+</form></dialog>
+
+<script src="config.js"></script>
+<script>{
+const SHEET_ENDPOINT=window.SHEET_ENDPOINT||'';
+/* sets are [Rob & Steve, Shane & Jack] */
+const SEED=[
+ {id:'m1',date:'2026-05-11',sets:[[8,9],[7,5]]},
+ {id:'m2',date:'2026-05-15',sets:[[6,4],[4,6],[6,4]]},
+ {id:'m3',date:'2026-10-09',sets:[[7,5],[4,6],[2,6]]},
+ {id:'m4',date:'2026-11-13',sets:[[4,6],[6,2],[6,4]]},
+ {id:'m5',date:'2026-11-20',sets:[[5,7],[3,6]]},
+ {id:'m6',date:'2026-11-28',sets:[[2,6],[6,7]]},
+ {id:'m7',date:'2026-12-02',sets:[[3,6],[7,6]]},
+ {id:'m8',date:'2026-12-07',sets:[[7,6],[6,1]]},
+ {id:'m9',date:'2026-12-14',sets:[[6,3],[7,5],[6,3]]}];
+const T=['Rob & Steve','Shane & Jack'],MK=['','sj'];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('purgatory.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('purgatory.'+k,JSON.stringify(v))}catch{}}};
+const clean=a=>(Array.isArray(a)?a:[]).filter(m=>m&&/^\d{4}-\d\d-\d\d$/.test(m.date)&&Array.isArray(m.sets)&&m.sets.length&&m.sets.every(s=>s.length===2&&s.every(Number.isInteger)));
+let base=SHEET_ENDPOINT?clean(store.get('cache',SEED)):SEED, queue=store.get('queue',[]), showAll=false, editing=null, nSets=3, warned='', picked=null, S=null;
+
+const day=(iso,long)=>{const [y,m,d]=iso.split('-').map(Number);const o={day:'numeric',month:'short'};if(long){o.weekday='short';if(y!==new Date().getFullYear())o.year='numeric'}return new Date(y,m-1,d).toLocaleDateString('en-GB',o)};
+const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0), sg=n=>n>0?'+'+n:n<0?'−'+-n:'0', pl=(n,w)=>n+' '+w+(n===1?'':'s');
+
+function current(){const m=new Map(base.map(x=>[x.id,x]));for(const q of queue)q.action==='delete'?m.delete(q.match.id):m.set(q.match.id,q.match);
+ return clean([...m.values()]).map((x,i)=>({...x,i})).sort((a,b)=>a.date.localeCompare(b.date)||a.i-b.i)}
+
+function judge(m){const g=[0,1].map(t=>sum(m.sets,s=>s[t])),s=[0,1].map(t=>m.sets.filter(x=>x[t]>x[1-t]).length);
+ return{...m,g,s,win:s[0]===s[1]?-1:s[0]>s[1]?0:1}}
+
+function stats(ms){
+ const t=[0,1].map(i=>({i,p:ms.length,w:0,d:0,l:0,s:0,g:0,one:0,first:0,streak:0,unb:0}));
+ const run=[0,0],ub=[0,0];let bal=0,lead=0,changes=0;const path=[];
+ let big=null,tight=null,bigSet=null,back=null;const streaks=[null,null];
+ ms.forEach((m,n)=>{
+  for(const x of t){const i=x.i;x.s+=m.s[i];x.g+=m.g[i];
+   if(m.win===i){x.w++;run[i]++}else{run[i]=0;m.win<0?x.d++:x.l++}
+   ub[i]=m.win===1-i?0:ub[i]+1;
+   if(run[i]>x.streak){x.streak=run[i];streaks[i]=[ms[n-run[i]+1].date,m.date]}
+   x.unb=Math.max(x.unb,ub[i]);
+   x.one+=m.sets.filter(s=>s[i]-s[1-i]===1).length;
+   if(m.sets[0][i]>m.sets[0][1-i])x.first++;
+   /* comeback: behind on sets at some point, then won (or at least drew) */
+   if(m.win!==1-i){let sd=0,gd=0,w=null;for(const s of m.sets){sd+=Math.sign(s[i]-s[1-i]);gd+=s[i]-s[1-i];
+     if(sd<0&&(!w||sd<w[0]||(sd===w[0]&&gd<w[1])))w=[sd,gd]}
+    if(w){const r=[m.win===i?1:0,-w[0],-w[1]];if(!back||r[0]-back.r[0]||r[1]-back.r[1]||r[2]-back.r[2]){const c=back?(r[0]-back.r[0]||r[1]-back.r[1]||r[2]-back.r[2]):1;if(c>0)back={m,i,r,also:null}}else if(i!==back.i)back.also??={m,i}}}
+  }
+  const df=Math.abs(m.g[0]-m.g[1]),sd=Math.abs(m.s[0]-m.s[1]);
+  if(m.win>=0&&(!big||df>big.df||(df===big.df&&sd>big.sd)))big={m,df,sd};
+  if(!tight||df<=tight.df)tight={m,df};
+  for(const s of m.sets){const d=Math.abs(s[0]-s[1]);if(d&&(!bigSet||d>bigSet.d))bigSet={m,s,d}}
+  bal+=m.g[0]-m.g[1];path.push(bal);const sn=Math.sign(bal);if(sn){if(lead&&sn!==lead)changes++;lead=sn}
+ });
+ for(const x of t){x.pts=3*x.w+x.d;x.sd=x.s-t[1-x.i].s;x.gd=x.g-t[1-x.i].g}
+ const order=[...t].sort((a,b)=>b.pts-a.pts||b.sd-a.sd||b.gd-a.gd);
+ const level=order[0].pts===order[1].pts&&!order[0].sd&&!order[0].gd;
+ return{ms,t,order,level,path,changes,big,tight,bigSet,back,streaks,run,ub}}
+
+const line=(m,i=0)=>m.sets.map(s=>s[i]+'-'+s[1-i]).join('  ');
+const who=i=>i<0?'<span class="who"><i class="mk d"></i>Draw</span>':`<span class="who"><i class="mk ${MK[i]}"></i>${esc(T[i])}</span>`;
+
+function court(){
+ const el=$('court'),W=el.clientWidth,H=el.clientHeight,{ms,path}=S;if(!W)return;
+ const L=2,R=W-2,top=4,bot=H-30,mid=(top+bot)/2,half=(bot-top)/2;
+ const mx=Math.max(6,...path.map(Math.abs)),y=v=>mid-v/mx*(half-58),n=ms.length,x=k=>L+22+(R-L-62)*(n?k/n:0);
+ const sv=half*.7;let o=`<g fill="none" stroke="#fff"><rect x="${L}" y="${top}" width="${R-L}" height="${bot-top}" stroke-width="3"/><g stroke-opacity=".35" stroke-width="2"><path d="M${L} ${mid-sv}H${R}M${L} ${mid+sv}H${R}M${W/2} ${mid-sv}V${mid+sv}"/></g><path d="M${L} ${mid}H${R}" stroke-width="4"/></g>`;
+ o+=`<text x="${L+12}" y="${top+24}" font-size="16" font-weight="700">Rob &amp; Steve ahead</text><text x="${L+12}" y="${bot-12}" font-size="16" font-weight="700">Shane &amp; Jack ahead</text>`;
+ const pts=[[x(0),mid],...path.map((v,k)=>[x(k+1),y(v)])];
+ o+=`<polyline points="${pts.map(p=>p.join()).join(' ')}" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`;
+ const step=Math.ceil(n/Math.max(1,Math.floor((R-L-62)/62)));
+ ms.forEach((m,k)=>{const[px,py]=pts[k+1],last=k===n-1,r=n>40?4:8;
+  if((n-1-k)%step===0)o+=`<text x="${px}" y="${H-8}" font-size="14" text-anchor="middle">${day(m.date)}</text>`;
+  if(last)o+=`<circle cx="${px}" cy="${py}" r="15" fill="#dcf53c"/><path d="M${px-13} ${py-7}q11 7 0 15M${px+13} ${py-7}q-11 7 0 15" fill="none" stroke="#fff" stroke-width="2"/><text x="${px}" y="${py+(path[k]>=0?-23:36)}" font-size="20" font-weight="700" text-anchor="middle">${path[k]?'+'+Math.abs(path[k]):'Level'}</text>`;
+  else o+=m.win===0?`<circle cx="${px}" cy="${py}" r="${r}" fill="#ff9a5c"/>`:m.win===1?`<rect x="${px-r}" y="${py-r}" width="${2*r}" height="${2*r}" rx="2" fill="#5fe3c4"/>`:`<rect x="${px-r*.85}" y="${py-r*.85}" width="${1.7*r}" height="${1.7*r}" fill="#fff" transform="rotate(45 ${px} ${py})"/>`;
+  if(k===picked)o+=`<circle cx="${px}" cy="${py}" r="20" fill="none" stroke="#fff" stroke-width="2"/>`;
+ });
+ el.innerHTML=o;el._pts=pts}
+
+function read(){const k=picked??S.ms.length-1,m=S.ms[k];if(!m){$('read').textContent='';return}
+ const b=S.path[k];$('read').innerHTML=`${day(m.date,1)}: ${m.win<0?'draw':esc(T[m.win])+' won'}, <span class="nw">${line(m,m.win===1?1:0).replace(/  /g,', ')}</span>. `+(b?`That left ${esc(T[b>0?0:1])} ${pl(Math.abs(b),'game')} up overall.`:'That left it dead level on games.')+(picked===null&&S.ms.length>1?' Tap any match on the court to read it.':'')}
+
+function render(){
+ S=stats(current().map(judge));const{ms,t,order,level,path,changes}=S,n=ms.length,A=order[0],B=order[1],gap=A.pts-B.pts;
+ $('title').textContent=!n?'Nobody has played yet':level?'Dead level. Purgatory.':gap?`${T[A.i]} lead by ${pl(gap,'point')}`:`${T[A.i]} lead on ${A.sd?'sets':'games'} difference`;
+ const b=path[n-1]||0,max=Math.max(0,...path.slice(0,-1).map(Math.abs));
+ const peak=path.slice(0,-1).reduce((a,v,k)=>Math.abs(v)>Math.abs(path[a])?k:a,0),low=path.reduce((a,v,k)=>k>peak&&(a<0||Math.abs(v)<Math.abs(path[a]))?k:a,-1);
+ const tale=changes?`The lead on games has changed hands ${changes===1?'once':changes===2?'twice':changes+' times'} in ${n} matches.`:b&&low>0&&low<n-1&&Math.abs(path[low])<Math.abs(path[peak])/2?`${esc(T[b>0?0:1])} have led on games throughout, but a ${Math.abs(path[peak])}-game cushion was down to ${Math.abs(path[low])} by ${day(ms[low].date)}.`:b?`${esc(T[b>0?0:1])} have led on games throughout.`:'';
+ $('soCourt').innerHTML=n?`<b>So what.</b> ${tale} ${b?`${changes?esc(T[b>0?0:1])+' are':'They are now'} ${pl(Math.abs(b),'game')} up${n>1&&Math.abs(b)>max?', the widest gap yet':''}.`:'Right now there is nothing between them.'}`:'';
+ $('table').innerHTML=order.map(r=>`<tr><td><span><i class="mk ${MK[r.i]}"></i>${esc(T[r.i])}</span></td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${sg(r.sd)}</td><td>${sg(r.gd)}</td><td class="pts">${r.pts}</td></tr>`).join('');
+ $('hh').innerHTML=[['Sets won','s'],['Games won','g'],['First sets won','first'],['Sets won by one game','one'],['Longest winning streak','streak'],['Longest unbeaten run','unb']].map(([l,k])=>{const a=t[0][k],c=t[1][k];return`<div><div class="top"><span class="num">${a}</span><span class="lab">${l}</span><span class="num">${c}</span></div>${a+c?`<div class="bar"><i style="flex:${a}"></i><i style="flex:${c}"></i></div>`:'<div class="bar nil"></div>'}</div>`}).join('');
+ const tot=t[0].g+t[1].g,top=t[0].g>=t[1].g?0:1,pc=tot?Math.round(t[top].g/tot*100):0;
+ $('soHh').innerHTML=tot?`<b>So what.</b> ${t[0].g===t[1].g?`They have won ${t[0].g} games each.`:`${esc(T[top])} have won ${pc}% of the ${tot} games played.`} ${pc<55?'That is how thin the margin is.':'The gap is starting to show.'}`:'';
+ const R=[],{big,tight,bigSet,back,streaks,run,ub}=S,mxs=Math.max(t[0].streak,t[1].streak);
+ if(mxs){const h=[0,1].filter(i=>t[i].streak===mxs);R.push(['Longest winning streak',pl(mxs,'win'),h.length===2?'<span class="who">Shared by both pairs</span>':who(h[0]),h.length===2?[0,1].filter(i=>run[i]===mxs).map(i=>T[i]+"'s is still going").join(''):(streaks[h[0]][0]===streaks[h[0]][1]?day(streaks[h[0]][0]):`${day(streaks[h[0]][0])} to ${day(streaks[h[0]][1])}`)+(run[h[0]]===mxs?', still going':'')])}
+ if(big)R.push(['Biggest win',line(big.m,big.m.win),who(big.m.win),`${day(big.m.date,1)}, by ${pl(big.df,'game')}`]);
+ if(back){const{m,i,r,also}=back;if(also)R.push(['Best comeback',`${r[1]>1?r[1]+' sets':'1 set'}, ${pl(r[2],'game')} down`,'<span class="who">Shared by both pairs</span>',[back,also].map(b=>`${T[b.i]}, ${day(b.m.date)}: ${line(b.m,b.i).replace(/  /g,', ')}`).join('. ')+'.']);else R.push(['Best comeback',line(m,i),who(i),`${day(m.date,1)}. ${r[1]>1?r[1]+' sets':'A set'} and ${pl(r[2],'game')} down, came back to ${r[0]?'win':'draw. Nobody has come from behind to win yet'}.`])}
+ else if(n)R.push(['Best comeback','None yet','','Nobody has rescued a match after going a set down.']);
+ if(tight)R.push(['Tightest match',line(tight.m,tight.m.win===1?1:0),who(tight.m.win),`${day(tight.m.date,1)}, ${tight.df?pl(tight.df,'game')+' in it':'level on games'}`]);
+ if(bigSet){const i=bigSet.s[0]>bigSet.s[1]?0:1;R.push(['Most one-sided set',bigSet.s[i]+'-'+bigSet.s[1-i],who(i),day(bigSet.m.date,1)])}
+ if(n){const i=ub[0]>=ub[1]?0:1,l=ms[n-1].win,both=ub[0]&&ub[1];R.push(['Current run',l<0&&both?'Last one drawn':run[i]===ub[i]?pl(run[i],'win'):`${ub[i]} unbeaten`,l<0&&both?who(-1):who(i),run[i]&&run[i]<ub[i]?`Including ${pl(run[i],'win')} on the bounce`:''])}
+ $('rec').innerHTML=R.map(([a,b,c,d])=>`<div><dt>${a}</dt><dd><p class="num">${esc(b).replace(/  /g,' &nbsp;')}</p>${c}<p class="small">${esc(d)}</p></dd></div>`).join('');
+ const rows=[...ms].reverse(),pend=new Set(queue.map(q=>q.match.id));
+ $('list').innerHTML=rows.slice(0,showAll?1e9:10).map(m=>`<li><span class="small">${day(m.date,1)}${pend.has(m.id)?', on this phone only':''}</span><span class="sets">${m.sets.map(s=>`<span>${s[0]}-${s[1]}</span>`).join('')}</span><span>${who(m.win)}${m.note?`<span class="small">${esc(m.note)}</span>`:''}</span><button data-edit="${esc(m.id)}" aria-label="Edit ${day(m.date)}">Edit</button></li>`).join('');
+ $('more').hidden=showAll||rows.length<=10;
+ if(picked!==null&&picked>=n)picked=null;court();read()}
+
+/* ---- saving ---- */
+const sync=s=>$('sync').textContent=s;
+async function call(body){const r=await fetch(SHEET_ENDPOINT+(body?'':'?t='+Date.now()),body?{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}:{});const j=JSON.parse(await r.text());if(!j.ok){const e=new Error(j.error||'unknown');e.server=true;throw e}return j}
+function take(j){base=clean(j.matches);store.set('cache',base);sync('Live from the shared sheet. Last checked '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+'.')}
+let busy=Promise.resolve();
+const flush=()=>busy=busy.catch(()=>{}).then(async()=>{while(queue.length){const q=queue[0];take(await call({...q,pin:store.get('pin','')}));queue=queue.filter(x=>x!==q);store.set('queue',queue)}});
+async function load(){
+ if(!SHEET_ENDPOINT){sync(queue.length?'Shared saving is not switched on yet. Results you add stay on this phone.':pl(SEED.length,'result')+' loaded from Playtomic. Shared saving is not switched on yet.');return}
+ sync('Checking for new results.');
+ try{take(await call());render();if(queue.length){await flush();render()}}
+ catch(e){sync(e.server?'The sheet said: '+e.message:"Can't reach the shared sheet. Showing the last results this phone saw.")}}
+
+/* ---- form ---- */
+function grid(v=[]){const g=$('grid');g.style.gridTemplateColumns=`minmax(70px,1.3fr) repeat(${nSets},1fr)`;
+ g.innerHTML='<span></span>'+Array.from({length:nSets},(_,k)=>`<small>Set ${k+1}</small>`).join('')+[0,1].map(t=>`<b><i class="mk ${MK[t]}"></i>${esc(T[t])}</b>`+Array.from({length:nSets},(_,k)=>`<input inputmode="numeric" maxlength="2" autocomplete="off" data-s="${k}" data-t="${t}" aria-label="${esc(T[t])}, set ${k+1}" value="${v[k]?.[t]??''}">`).join('')).join('');
+ $('addSet').hidden=nSets>=5;verdict()}
+const raw=()=>Array.from({length:nSets},(_,k)=>[0,1].map(t=>$('grid').querySelector(`[data-s="${k}"][data-t="${t}"]`).value.trim()));
+function parse(){const r=raw();while(r.length&&!r.at(-1)[0]&&!r.at(-1)[1])r.pop();if(!r.length)return{err:'Put in at least one set.'};
+ if(r.some(s=>s.some(v=>!/^\d{1,2}$/.test(v))))return{err:'Each set needs a number for both pairs.'};
+ const sets=r.map(s=>s.map(Number));if(sets.some(s=>s[0]+s[1]===0))return{err:"A set can't finish 0-0."};return{sets}}
+function verdict(){const p=parse();$('verdict').textContent=p.err?'':(m=>m.win<0?`Draw, ${m.s[0]}-${m.s[1]} in sets`:`${T[m.win]} win ${m.s[m.win]}-${m.s[1-m.win]}`)(judge({sets:p.sets}))}
+function open(m){editing=m||null;warned='';$('dlgT').textContent=m?'Edit result':'Add a result';$('save').textContent=m?'Save changes':'Save result';$('del').hidden=!m;$('del').textContent='Delete this result';
+ $('f-date').value=m?.date||today();$('f-date').max=today();$('f-note').value=m?.note||'';$('f-by').value=store.get('by','Rob');$('f-pin').value=store.get('pin','');$('pinL').hidden=!SHEET_ENDPOINT;$('solo').hidden=!!SHEET_ENDPOINT;$('msg').textContent='';
+ nSets=Math.max(3,m?.sets.length||0);grid(m?.sets);$('dlg').showModal()}
+async function commit(op){
+ store.set('by',$('f-by').value);store.set('pin',$('f-pin').value.trim());
+ if(SHEET_ENDPOINT&&!$('f-pin').value.trim()){$('msg').textContent='Enter the group PIN.';return}
+ queue.push(op);store.set('queue',queue);$('save').disabled=$('del').disabled=true;$('save').textContent='Saving';
+ try{if(SHEET_ENDPOINT)await flush();else sync('Saved on this phone. Shared saving is not switched on yet.');$('dlg').close()}
+ catch(e){if(e.server){queue=queue.filter(x=>x!==op);store.set('queue',queue);$('msg').textContent=e.message}else{$('dlg').close();sync('No connection. Saved on this phone, and it will send next time you open the page with signal.')}}
+ $('save').disabled=$('del').disabled=false;$('save').textContent=editing?'Save changes':'Save result';picked=null;render()}
+
+$('form').addEventListener('submit',e=>{e.preventDefault();const p=parse(),d=$('f-date').value;
+ if(!d||d>today()){$('msg').textContent=d?"That date hasn't happened yet.":'Pick the date you played.';return}
+ if(p.err){$('msg').textContent=p.err;return}
+ if(S.ms.some(m=>m.date===d&&m.id!==editing?.id)&&warned!==d){warned=d;$('msg').textContent=`There's already a result for ${day(d)}. Press save again if you played twice.`;return}
+ commit({action:'save',match:{id:editing?.id||'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),date:d,sets:p.sets,note:$('f-note').value.trim(),by:$('f-by').value}})});
+$('del').addEventListener('click',()=>{if($('del').textContent!=='Tap again to delete'){$('del').textContent='Tap again to delete';return}commit({action:'delete',match:{id:editing.id,by:$('f-by').value}})});
+$('grid').addEventListener('input',verdict);$('cancel').addEventListener('click',()=>$('dlg').close());
+$('addSet').addEventListener('click',()=>{const v=raw();nSets++;grid(v)});
+document.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>open()));
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b)open(S.ms.find(m=>String(m.id)===b.dataset.edit))});
+$('more').addEventListener('click',()=>{showAll=true;render()});
+$('court').addEventListener('click',e=>{const r=$('court').getBoundingClientRect(),p=$('court')._pts;let b=0,d=1e9;for(let k=1;k<p.length;k++){const q=Math.abs(p[k][0]-(e.clientX-r.left));if(q<d){d=q;b=k}}if(b){picked=b-1;court();read()}});
+$('share').addEventListener('click',async()=>{const[a,b]=S.order,l=S.ms.at(-1),u=location.protocol==='https:'?'\n'+location.href.split('#')[0]:'';
+ const txt=`Padel Purgatory\n${$('title').textContent}\n\n`+[a,b].map((r,k)=>`${k+1}. ${T[r.i]}: ${r.pts} pts (W${r.w} D${r.d} L${r.l}, games ${sg(r.gd)})`).join('\n')+(l?`\n\nLast time out, ${day(l.date)}: ${l.win<0?'draw':T[l.win]+' won'} ${line(l,l.win===1?1:0).replace(/  /g,', ')}`:'')+u;
+ try{if(navigator.share)await navigator.share({text:txt});else{await navigator.clipboard.writeText(txt);$('share').textContent='Copied';setTimeout(()=>$('share').textContent='Share the table',2000)}}catch(e){if(e.name!=='AbortError')$('share').textContent="Couldn't share"}});
+render();load();
+const ro=new ResizeObserver(court);ro.observe($('court'));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SHEET_ENDPOINT&&!$('dlg').open)load()});
+}</script>
+</body></html>

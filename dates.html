@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Next game | Padel Purgatory</title>
+<meta name="description" content="Mark when you can play and see the best slots.">
+<meta property="og:title" content="Padel Purgatory: next game">
+<meta property="og:description" content="Mark when you can play. Green, amber or red.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231a4fc4'/%3E%3Cpath d='M0 16h32' stroke='%23fff' stroke-width='2'/%3E%3Ccircle cx='20' cy='10' r='6' fill='%23dcf53c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Colour meanings are fixed: orange = Rob & Steve, mint = Shane & Jack, ball yellow = where it stands now */
+:root{color-scheme:light dark;--court:light-dark(#1a4fc4,#123a96);--bg:light-dark(#fff,#0a1a45);--ink:light-dark(#0d1f4f,#f2f5ff);--soft:light-dark(#4a5985,#b3c0e8);--rule:light-dark(#cfd8f0,#2b4080);--panel:light-dark(#eaf0ff,#11265e);--rs:light-dark(#d9530b,#ff9a5c);--sj:light-dark(#0b8772,#5fe3c4);--ball:#dcf53c;--head:"Sofia Sans Extra Condensed","Arial Narrow",Impact,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Sofia Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1040px;margin:auto;padding:0 18px}
+h1,h2,h3,p{margin:0}h1,h2,.num{font-family:var(--head);font-weight:800;line-height:1}
+h2{font-size:38px;margin-bottom:16px}section{padding:44px 0 0}
+.so{margin-top:14px;max-width:62ch}.so b{font-weight:700}.nw{white-space:nowrap}.small{font-size:15px;color:var(--soft)}
+button{font:700 17px/1 "Sofia Sans",system-ui,sans-serif;min-height:48px;padding:0 20px;border-radius:8px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer}
+button.go{background:var(--ball);border-color:var(--ball);color:#0d1f4f}
+:focus-visible{outline:3px solid #ff9a5c;outline-offset:3px}
+.mk{display:inline-block;width:.72em;height:.72em;flex:none;background:var(--rs);border-radius:50%}.mk.sj{background:var(--sj);border-radius:2px}.mk.d{background:var(--soft);border-radius:1px;transform:rotate(45deg) scale(.85)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+:root{--G:#17803d;--A:#f4b01c;--R:#c9252f}
+header{background:var(--court);color:#fff;padding:10px 0 30px}
+nav{display:flex;align-items:center;gap:4px 20px;font-size:17px}nav b{margin-right:auto;font-size:19px}nav a{color:#fff;min-height:44px;display:flex;align-items:center;text-decoration:none;border-bottom:3px solid transparent}nav a[aria-current]{border-color:var(--ball);font-weight:700}
+h1{font-size:clamp(42px,11vw,84px);margin:10px 0 18px;max-width:16ch;text-wrap:balance}
+#court{display:grid;grid-template-columns:1fr 1fr;border:3px solid #fff}
+#court div{height:clamp(92px,20vw,130px);padding:12px;border:1px solid rgb(255 255 255/.45);display:flex;flex-direction:column;justify-content:space-between;font-weight:700}
+#court div:nth-child(-n+2){border-bottom:3px solid #fff}#court div:nth-child(n+3){border-top:3px solid #fff;flex-direction:column-reverse}
+#court .nm{font:800 30px/1 var(--head)}#court .st{display:flex;align-items:center;gap:8px}
+.G{background:var(--G);color:#fff}.A{background:var(--A);color:#0d1f4f}.R{background:var(--R);color:#fff}
+.sy{font-weight:700;width:1.1em;text-align:center}.sy::before{content:"\2013"}.G .sy::before,.sy.G::before{content:"\2713"}.A .sy::before,.sy.A::before{content:"?"}.R .sy::before,.sy.R::before{content:"\2715"}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}a.go{font-weight:700;line-height:1;min-height:48px;padding:0 20px;border-radius:8px;display:inline-flex;align-items:center;background:var(--ball);color:#0d1f4f;text-decoration:none}
+</style>
+<header><div class="wrap"><nav><b>Padel Purgatory</b><a href="index.html">Table</a><a href="dates.html" aria-current="page">Next game</a></nav>
+<h1 id="title">When are we playing?</h1>
+<div id="court" role="img"></div>
+<p id="so" class="so" aria-live="polite"></p>
+<div class="acts"><a class="go" href="#mine">Mark my dates</a><button id="share">Share with the group</button></div>
+</div></header>
+<main class="wrap">
+<style>
+#picks{list-style:none;margin:0;padding:0}
+#picks button{width:100%;border:0;border-top:2px solid var(--rule);border-radius:0;padding:14px 8px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;text-align:left;align-items:center;line-height:1.3}
+#picks button[aria-pressed=true]{background:var(--panel)}#picks .w{font:800 28px/1 var(--head)}#picks .y{font-weight:400;font-size:16px}
+.dots{display:flex;gap:4px;grid-row:1/3;grid-column:2}.dots i{width:34px;height:40px;border-radius:5px;font:700 14px/1.1 "Sofia Sans",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--panel)}.dots i.G{background:var(--G)}.dots i.A{background:var(--A)}.dots i.R{background:var(--R)}
+#who{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:14px}
+</style>
+<section aria-labelledby="h-p"><h2 id="h-p">Best slots</h2><ol id="picks"></ol><button id="more" hidden>Show every possible slot</button>
+<p id="none" class="small" hidden></p><p id="who" class="small"></p></section>
+
+<style>
+#names{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#names button{padding:0;border-color:var(--rule)}#names button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#brush{position:sticky;top:0;z-index:2;background:var(--bg);display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 0}
+#brush button{padding:0 2px;border-color:transparent;font-size:clamp(14px,4vw,16px);white-space:nowrap}#brush button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}.quick button{min-height:44px;padding:0 14px;font-size:15px;border-color:var(--rule)}
+.wk{display:grid;grid-template-columns:78px repeat(3,1fr);gap:6px;margin-top:22px}.wk h3{grid-column:1/-1;font:800 26px/1 var(--head)}
+.wk button{padding:0 2px;min-height:44px;border:0;font-size:15px;border-radius:6px}.wk .col{color:var(--soft);min-height:36px}.wk .day{text-align:left;white-space:nowrap}.wk .day{font-weight:400}.wk .we{font-weight:700}
+.wk .c{background:var(--panel);font-size:19px;min-height:48px}.wk .c.G{background:var(--G)}.wk .c.A{background:var(--A)}.wk .c.R{background:var(--R)}.wk .c:disabled{opacity:.35;cursor:default}
+.wk .c:not(.G,.A,.R) .sy{visibility:hidden}
+#send{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--rule);padding:12px 0;margin-top:22px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+#send p{grid-column:1/-1}#pin{min-height:48px;width:100%;font:400 17px/1.2 "Sofia Sans",system-ui,sans-serif;color:inherit;background:var(--panel);border:2px solid var(--rule);border-radius:8px;padding:0 12px}
+#paint[hidden]{display:none}footer{background:var(--court);color:#fff;margin-top:56px;padding:26px 0 34px}
+</style>
+<section id="mine" aria-labelledby="h-m"><h2 id="h-m">Mark your dates</h2>
+<div id="names" role="group" aria-label="Who are you?"></div>
+<p id="pickme" class="so">Tap your name to start.</p>
+<div id="paint" hidden>
+<p class="small so">Pick a colour, then tap the slots. Tap a day or a column heading to fill it in one go. Tap a slot again to clear it.</p>
+<div id="brush" role="group" aria-label="Colour"><button class="G" data-b="G"><span class="sy"></span> Good to go</button><button class="A" data-b="A"><span class="sy"></span> Could work</button><button class="R" data-b="R"><span class="sy"></span> No go</button></div>
+<div class="quick"><button data-q="work">Work hours red</button><button data-q="eve">Evenings green</button><button data-q="we">Weekends green</button><button data-q="copy">Repeat first full week</button><button data-q="rest">Fill gaps red</button><button data-q="clear">Clear all</button><button data-q="undo" id="undo" disabled>Undo</button></div>
+<div><div id="cal"></div>
+<form id="send"><p id="msg" role="status" class="small"></p><input id="pin" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="Group PIN" aria-label="Group PIN"><button class="go">Send my dates</button></form></div>
+</div></section></main>
+<footer><div class="wrap"><p id="sync" role="status"></p></div></footer>
+<script src="config.js"></script>
+<script>{
+const URL_=window.SHEET_ENDPOINT||'';
+const P=['Rob','Steve','Shane','Jack'],SL=['M','A','E'],SN={M:'morning',A:'afternoon',E:'evening'},ENDS={M:12,A:17,E:22},TXT={G:'Good to go',A:'Could work',R:'No go','':'No answer'},WEEKS=4;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('purgatory.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('purgatory.'+k,JSON.stringify(v))}catch{}}};
+const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const now=new Date(),days=[];
+{const n=(WEEKS*7)-((now.getDay()+6)%7);for(let k=0;k<n;k++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+k);days.push({iso:iso(d),d,dow:(d.getDay()+6)%7,wk:Math.floor((k+(now.getDay()+6)%7)/7)})}}
+const open=(x,s)=>x.iso!==days[0].iso||now.getHours()<ENDS[s];
+const slots=days.flatMap(x=>SL.filter(s=>open(x,s)).map(s=>({k:x.iso+'|'+s,x,s})));
+const nice=(d,o)=>d.toLocaleDateString('en-GB',o||{weekday:'short',day:'numeric',month:'short'}),label=q=>`${nice(q.x.d)}, ${SN[q.s]}`;
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
+
+let server=store.get('dcache',{dates:{},seen:{}}),draft=store.get('draft',{}),me=store.get('by',''),brush='G',undo=[],sel=null,all=false,V=[];
+if(!P.includes(me)||!store.get('dateName',false))me='';
+const marks=p=>draft[p]||server.dates?.[p]||{};
+const answered=p=>slots.some(q=>marks(p)[q.k]);
+
+/* Rank: all green, then no reds, then still waiting on someone, then one man short */
+function rank(){const ans=P.filter(answered);
+ V=slots.map(q=>{const st=P.map(p=>{const v=marks(p)[q.k];return TXT[v]&&v?v:''}),by=v=>P.filter((p,i)=>st[i]===v),g=by('G'),a=by('A'),r=by('R'),b=by('');
+  let t=9,why='';
+  if(g.length===4){t=0;why='All four good to go'}
+  else if(!r.length&&!b.length){t=1;why=a.length===4?'Could work for everyone':`Could work. ${list(a)} to confirm`}
+  else if(!r.length&&g.length+a.length){t=2;why=`Waiting on ${list(b)}`}
+  else if(r.length===1&&!b.length){t=3;why=`${r[0]} can't play. Needs a stand-in`}
+  return{...q,st,t,why,a:a.length,b:b.length,r}}).filter(q=>q.t<9).sort((x,y)=>x.t-y.t||x.b-y.b||x.a-y.a||x.x.iso.localeCompare(y.x.iso)||SL.indexOf(x.s)-SL.indexOf(y.s));
+ return ans}
+
+function render(){const ans=rank(),miss=P.filter(p=>!ans.includes(p)),top=V[0],cur=V.find(q=>q.k===sel)||top;
+ $('title').textContent=!ans.length?'When are we playing?':!top?(miss.length?'Nothing fits yet':'No slot works. Purgatory.'):`${['Game on','Best bet','Best so far','One man short'][top.t]}: ${label(top).replace(/ /g,'\u00a0').replace(',\u00a0',', ')}`;
+ $('court').innerHTML=P.map((p,i)=>{const v=cur?cur.st[i]:'';return`<div class="${v}"><span class="nm">${p}</span><span class="st"><span class="sy"></span>${TXT[v]}</span></div>`}).join('');
+ $('court').setAttribute('aria-label',cur?label(cur)+'. '+P.map((p,i)=>p+': '+TXT[cur.st[i]]).join(', '):'Nobody has answered yet');
+ const full=V.filter(q=>q.t===0).length,may=V.filter(q=>q.t===1).length,short=V.filter(q=>q.t===3),bl=P.map(p=>short.filter(q=>q.r[0]===p).length),mx=Math.max(...bl),who=P.filter((p,i)=>bl[i]===mx);
+ $('so').innerHTML=!ans.length?'Mark when you can play and the best slot for all four shows up here.':(cur&&cur!==top?`Showing ${label(cur)}. `:'')+'<b>So what.</b> '+(miss.length?`Still waiting on ${list(miss)}.`:(full?`${full===1?'1 slot is':full+' slots are'} green for all four in the next four weeks.`:may?`Nothing is green for all four yet, but ${may===1?'1 slot':may+' slots'} could work.`:'No slot works for all four yet.')+(mx>0&&who.length===1?` ${who[0]} is the only red on ${mx===1?'1 other':mx+' others'}.`:''));
+ const show=all?V:V.slice(0,6);
+ $('picks').innerHTML=show.map(q=>`<li><button data-k="${q.k}" aria-pressed="${q===cur}"><span class="w">${label(q)}</span><span class="y">${q.why}</span><span class="dots" aria-hidden="true">${q.st.map((v,i)=>`<i class="${v}"><span>${P[i].slice(0,2)}</span><span class="sy"></span></i>`).join('')}</span></button></li>`).join('');
+ $('more').hidden=all||V.length<=6;$('none').hidden=!!V.length;$('none').textContent=ans.length?'No slot has at least three of you free. Turn a red to amber if anything could move.':'Nobody has marked any dates yet.';
+ $('who').innerHTML=P.map(p=>`<span>${p}: ${draft[p]?'not sent yet':ans.includes(p)?'answered'+(server.seen?.[p]?' '+esc(nice(new Date(server.seen[p].slice(0,10)+'T12:00'),{day:'numeric',month:'short'})):''):'no answer'}</span>`).join('');
+ $('share').disabled=!V.length;paint()}
+
+function build(){let h='';for(let w=0;w<WEEKS;w++){const ds=days.filter(x=>x.wk===w);if(!ds.length)continue;
+  h+=`<div class="wk"><h3>${w===0?'This week':w===1?'Next week':'Week of '+nice(ds[0].d,{day:'numeric',month:'long'})}</h3><span></span>${SL.map(s=>`<button class="col" data-col="${w}${s}" aria-label="Fill every ${SN[s]} this week">${SN[s][0].toUpperCase()+SN[s].slice(1)}</button>`).join('')}`+
+  ds.map(x=>`<button class="day${x.dow>4?' we':''}" data-day="${x.iso}" aria-label="Fill all of ${nice(x.d)}">${nice(x.d,{weekday:'short',day:'numeric'})}</button>`+SL.map(s=>`<button class="c" data-k="${x.iso}|${s}" ${open(x,s)?'':'disabled'}><span class="sy"></span></button>`).join('')).join('')+'</div>'}
+ $('cal').innerHTML=h}
+function paint(){$('names').innerHTML=P.map(p=>`<button data-n="${p}" aria-pressed="${p===me}">${p}</button>`).join('');
+ $('paint').hidden=!me;$('pickme').hidden=!!me;if(!me)return;const m=marks(me);
+ for(const c of $('cal').querySelectorAll('.c')){const v=m[c.dataset.k]||'',[d,s]=c.dataset.k.split('|');c.className='c '+v;c.setAttribute('aria-label',`${nice(new Date(d+'T12:00'))} ${SN[s]}: ${TXT[v]}`)}
+ for(const b of $('brush').children)b.setAttribute('aria-pressed',b.dataset.b===brush);
+ $('undo').disabled=!undo.length;const left=slots.filter(q=>!m[q.k]).length;
+ $('pin').hidden=!URL_;if(!busy)$('msg').textContent=note||(left?`${left} of ${slots.length} slots not marked.`:'Every slot marked.')+(draft[me]&&URL_?' Not sent yet.':'')+(URL_?'':" Shared saving isn't switched on yet, so these stay on this phone.")}
+let busy=false,note='';
+function set(keys,v){const old={...marks(me)},m={...old};undo.push([me,old]);if(undo.length>30)undo.shift();for(const k of keys)v?m[k]=v:delete m[k];put(m)}
+function put(m){draft[me]=m;store.set('draft',draft);note='';sel=null;render()}
+const keys=f=>slots.filter(f).map(q=>q.k);
+
+$('names').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;me=b.dataset.n;store.set('by',me);store.set('dateName',true);undo=[];note='';paint();$('names').querySelector(`[data-n="${me}"]`).focus()});
+$('brush').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(b){brush=b.dataset.b;paint()}});
+let drag=null,skip=false;
+$('cal').addEventListener('pointerdown',e=>{skip=false;const c=e.target.closest('.c');drag=e.pointerType==='mouse'&&c?c.dataset.k:null});
+$('cal').addEventListener('pointerover',e=>{if(!drag||!(e.buttons&1))return;const c=e.target.closest('.c:not(:disabled)');if(c&&c.dataset.k!==drag){set([drag,c.dataset.k],brush);drag=c.dataset.k;skip=true}});
+document.addEventListener('pointerup',()=>drag=null);
+$('cal').addEventListener('click',e=>{if(skip){skip=false;return}const b=e.target.closest('button');if(!b)return;const{k,col,day}=b.dataset;
+ if(k)set([k],marks(me)[k]===brush?'':brush);else{const ks=col?keys(q=>q.x.wk===+col[0]&&q.s===col[1]):keys(q=>q.x.iso===day);set(ks,ks.every(k=>marks(me)[k]===brush)?'':brush)}});
+document.querySelector('.quick').addEventListener('click',e=>{const q=e.target.dataset.q;if(!q)return;const m=marks(me);
+ if(q==='work')set(keys(q=>q.x.dow<5&&q.s!=='E'),'R');if(q==='eve')set(keys(q=>q.s==='E'),'G');if(q==='we')set(keys(q=>q.x.dow>4),'G');
+ if(q==='rest')set(keys(q=>!m[q.k]),'R');if(q==='clear')set(keys(()=>1),'');
+ if(q==='undo'){const u=undo.pop();if(u)put(u[1])}
+ if(q==='copy'){const w=days[0].dow===0?0:1,n={...m};for(const s of slots)if(s.x.wk>w){const v=m[days.find(y=>y.wk===w&&y.dow===s.x.dow).iso+'|'+s.s];v?n[s.k]=v:delete n[s.k]}undo.push([me,{...m}]);put(n)}});
+$('picks').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;sel=b.dataset.k;render();$('court').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+$('more').addEventListener('click',()=>{all=true;render()});
+$('share').addEventListener('click',async()=>{const miss=P.filter(p=>!answered(p)),t='Padel Purgatory: next game\n\n'+V.slice(0,3).map((q,i)=>`${i+1}. ${label(q)}. ${q.why}.`).join('\n')+(miss.length?`\n\nStill need dates from ${list(miss)}.`:'')+(location.protocol==='https:'?'\n'+location.href.split('#')[0]:'');
+ try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);$('share').textContent='Copied';setTimeout(()=>$('share').textContent='Share with the group',2000)}}catch(e){if(e.name!=='AbortError')$('share').textContent="Couldn't share"}});
+
+const sync=s=>$('sync').textContent=s;
+async function call(b){const r=await fetch(URL_+(b?'':'?t='+Date.now()),b?{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}:{}),j=JSON.parse(await r.text());if(!j.ok){const e=new Error(j.error||'unknown');e.server=true;throw e}return j}
+function take(j){server={dates:j.dates||{},seen:j.seen||{}};store.set('dcache',server);sync('Live from the shared sheet. Last checked '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+'.')}
+async function load(){if(!URL_){sync('Shared saving is not switched on yet. Dates stay on this phone.');return}try{take(await call());render()}catch(e){sync("Can't reach the shared sheet. Showing the last dates this phone saw.")}}
+$('send').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const name=me,m=marks(name),out={};for(const q of slots)if(m[q.k])out[q.k]=m[q.k];
+ if(!URL_){note="Saved on this phone only. Shared saving isn't switched on yet.";paint();return}
+ const pin=$('pin').value.trim();if(!pin){note='Enter the group PIN.';paint();return}store.set('pin',pin);
+ busy=true;$('msg').textContent='Sending.';const was=JSON.stringify(draft[name]);
+ try{take(await call({action:'dates',pin,name,slots:out}));if(JSON.stringify(draft[name])===was){delete draft[name];store.set('draft',draft)}note='Sent. Change them and send again any time.'}
+ catch(x){note=x.server?x.message:'No connection. Your dates are safe on this phone. Try again when you have signal.'}
+ busy=false;render()});
+$('pin').value=store.get('pin','');build();render();load();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&URL_&&!busy)load()});
+}</script>
+</body></html>
