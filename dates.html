@@ -38,7 +38,8 @@ h1{font-size:clamp(42px,11vw,84px);margin:10px 0 18px;max-width:16ch;text-wrap:b
 .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}a.go{font-weight:700;line-height:1;min-height:48px;padding:0 20px;border-radius:8px;display:inline-flex;align-items:center;background:var(--ball);color:#0d1f4f;text-decoration:none}
 </style>
 <style>
-#shame{background:var(--ball);color:#0d1f4f;font:800 clamp(24px,6vw,40px)/1.05 var(--head);text-align:center;padding:14px 18px}
+@keyframes shame{0%,49%{background:var(--ball);color:#0d1f4f}50%,100%{background:#c9252f;color:#fff}}
+#shame{animation:shame 1s steps(1) infinite;background:var(--ball);color:#0d1f4f;font:800 clamp(24px,6vw,40px)/1.05 var(--head);text-align:center;padding:14px 18px}
 #shame span{font:700 clamp(16px,3.6vw,20px)/1.2 "Sofia Sans",system-ui,sans-serif;display:block;margin-top:4px}
 </style>
 <div id="shame" role="note">Fill this in, Jack <span>(naughty boy)</span></div>
