@@ -82,6 +82,7 @@ table{table-layout:fixed}th:first-child{width:30%}th:nth-child(n+6){width:14%}
 ol{list-style:none;margin:0;padding:0}
 #list li{border-top:2px solid var(--rule);padding:14px 0;display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center}
 #list .sets{font:800 34px/1 var(--head);display:flex;gap:16px;flex-wrap:wrap}
+#list .ast{color:var(--rs);margin-left:-8px}#list .late{display:block;color:var(--rs);font-weight:700}
 #list .who{font-weight:700;display:flex;align-items:center;gap:8px}
 #list button{grid-row:1/4;grid-column:2;min-height:44px;padding:0 14px;font-size:15px;border-color:var(--rule)}
 #more{margin-top:8px}footer{background:var(--court);color:#fff;margin-top:56px;padding:26px 0 34px}footer button{margin-top:14px}
@@ -131,6 +132,8 @@ const SEED=[
  {id:'m8',date:'2026-12-07',sets:[[7,6],[6,1]]},
  {id:'m9',date:'2026-12-14',sets:[[6,3],[7,5],[6,3]]}];
 const T=['Rob & Steve','Shane & Jack'],MK=['','sj'];
+/* The last game played on or before 27 Dec 2026 gets the asterisk */
+const LATE={upTo:'2026-12-27',text:'Jack was late by 22 mins.'};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('purgatory.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('purgatory.'+k,JSON.stringify(v))}catch{}}};
@@ -195,8 +198,8 @@ function court(){
  });
  el.innerHTML=o;el._pts=pts}
 
-function read(){const k=picked??S.ms.length-1,m=S.ms[k];if(!m){$('read').textContent='';return}
- const b=S.path[k];$('read').innerHTML=`${day(m.date,1)}: ${m.win<0?'draw':esc(T[m.win])+' won'}, <span class="nw">${line(m,m.win===1?1:0).replace(/  /g,', ')}</span>. `+(b?`That left ${esc(T[b>0?0:1])} ${pl(Math.abs(b),'game')} up overall.`:'That left it dead level on games.')+(picked===null&&S.ms.length>1?' Tap any match on the court to read it.':'')}
+function read(){const k=picked??S.ms.length-1,m=S.ms[k];if(!m){$('read').textContent='';return}const lt=[...S.ms].reverse().find(x=>x.date<=LATE.upTo)?.id===m.id;
+ const b=S.path[k];$('read').innerHTML=`${day(m.date,1)}: ${m.win<0?'draw':esc(T[m.win])+' won'}, <span class="nw">${line(m,m.win===1?1:0).replace(/  /g,', ')}</span>. `+(b?`That left ${esc(T[b>0?0:1])} ${pl(Math.abs(b),'game')} up overall.`:'That left it dead level on games.')+(lt?' * '+esc(LATE.text):'')+(picked===null&&S.ms.length>1?' Tap any match on the court to read it.':'')}
 
 function render(){
  S=stats(current().map(judge));const{ms,t,order,level,path,changes}=S,n=ms.length,A=order[0],B=order[1],gap=A.pts-B.pts;
@@ -218,8 +221,8 @@ function render(){
  if(bigSet){const i=bigSet.s[0]>bigSet.s[1]?0:1;R.push(['Most one-sided set',bigSet.s[i]+'-'+bigSet.s[1-i],who(i),day(bigSet.m.date,1)])}
  if(n){const i=ub[0]>=ub[1]?0:1,l=ms[n-1].win,both=ub[0]&&ub[1];R.push(['Current run',l<0&&both?'Last one drawn':run[i]===ub[i]?pl(run[i],'win'):`${ub[i]} unbeaten`,l<0&&both?who(-1):who(i),run[i]&&run[i]<ub[i]?`Including ${pl(run[i],'win')} on the bounce`:''])}
  $('rec').innerHTML=R.map(([a,b,c,d])=>`<div><dt>${a}</dt><dd><p class="num">${esc(b).replace(/  /g,' &nbsp;')}</p>${c}<p class="small">${esc(d)}</p></dd></div>`).join('');
- const rows=[...ms].reverse(),pend=new Set(queue.map(q=>q.match.id));
- $('list').innerHTML=rows.slice(0,showAll?1e9:10).map(m=>`<li><span class="small">${day(m.date,1)}${pend.has(m.id)?', on this phone only':''}</span><span class="sets">${m.sets.map(s=>`<span>${s[0]}-${s[1]}</span>`).join('')}</span><span>${who(m.win)}${m.note?`<span class="small">${esc(m.note)}</span>`:''}</span><button data-edit="${esc(m.id)}" aria-label="Edit ${day(m.date)}">Edit</button></li>`).join('');
+ const rows=[...ms].reverse(),pend=new Set(queue.map(q=>q.match.id)),late=[...ms].reverse().find(m=>m.date<=LATE.upTo)?.id;
+ $('list').innerHTML=rows.slice(0,showAll?1e9:10).map(m=>`<li><span class="small">${day(m.date,1)}${pend.has(m.id)?', on this phone only':''}</span><span class="sets">${m.sets.map(s=>`<span>${s[0]}-${s[1]}</span>`).join('')}${m.id===late?'<span class="ast" aria-hidden="true">*</span>':''}</span><span>${who(m.win)}${m.id===late?`<span class="small late">* ${esc(LATE.text)}</span>`:''}${m.note?`<span class="small">${esc(m.note)}</span>`:''}</span><button data-edit="${esc(m.id)}" aria-label="Edit ${day(m.date)}">Edit</button></li>`).join('');
  $('more').hidden=showAll||rows.length<=10;
  if(picked!==null&&picked>=n)picked=null;court();read()}
 
