@@ -101,7 +101,11 @@ const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
 
 let server=store.get('dcache',{dates:{},seen:{}}),draft=store.get('draft',{}),me=store.get('by',''),brush='G',undo=[],sel=null,all=false,V=[];
 if(!P.includes(me)||!store.get('dateName',false))me='';
-const marks=p=>draft[p]||server.dates?.[p]||{};
+/* A draft is someone's unsent changes on this phone. It only counts while it is newer than their last send to the sheet. */
+const stamp=()=>{const o=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return `${o.year}-${o.month}-${o.day} ${o.hour}:${o.minute}:${o.second}`};
+for(const p in draft)if(!draft[p]||!draft[p].m)draft[p]={m:draft[p]||{},at:''};
+const live=p=>{const d=draft[p];if(!d)return null;if(server.seen?.[p]&&!(d.at>server.seen[p])){delete draft[p];store.set('draft',draft);return null}return d.m};
+const marks=p=>live(p)||server.dates?.[p]||{};
 const answered=p=>slots.some(q=>marks(p)[q.k]);
 
 /* Rank: all green, then no reds, then still waiting on someone, then one man short */
@@ -124,7 +128,7 @@ function render(){const ans=rank(),miss=P.filter(p=>!ans.includes(p)),top=V[0],c
  const show=all?V:V.slice(0,6);
  $('picks').innerHTML=show.map(q=>`<li><button data-k="${q.k}" aria-pressed="${q===cur}"><span class="w">${label(q)}</span><span class="y">${q.why}</span><span class="dots" aria-hidden="true">${q.st.map((v,i)=>`<i class="${v}"><span>${P[i].slice(0,2)}</span><span class="sy"></span></i>`).join('')}</span></button></li>`).join('');
  $('more').hidden=all||V.length<=6;$('none').hidden=!!V.length;$('none').textContent=ans.length?'No slot has at least three of you free. Turn a red to amber if anything could move.':'Nobody has marked any dates yet.';
- $('who').innerHTML=P.map(p=>`<span>${p}: ${draft[p]?'not sent yet':ans.includes(p)?'answered'+(server.seen?.[p]?' '+esc(nice(new Date(server.seen[p].slice(0,10)+'T12:00'),{day:'numeric',month:'short'})):''):'no answer'}</span>`).join('');
+ $('who').innerHTML=P.map(p=>`<span>${p}: ${live(p)?'not sent yet':ans.includes(p)?'answered'+(server.seen?.[p]?' '+esc(nice(new Date(server.seen[p].slice(0,10)+'T12:00'),{day:'numeric',month:'short'})):''):'no answer'}</span>`).join('');
  $('share').disabled=!V.length;paint()}
 
 function build(){let h='';for(let w=0;w<WEEKS;w++){const ds=days.filter(x=>x.wk===w);if(!ds.length)continue;
@@ -136,10 +140,10 @@ function paint(){$('names').innerHTML=P.map(p=>`<button data-n="${p}" aria-press
  for(const c of $('cal').querySelectorAll('.c')){const v=m[c.dataset.k]||'',[d,s]=c.dataset.k.split('|');c.className='c '+v;c.setAttribute('aria-label',`${nice(new Date(d+'T12:00'))} ${SN[s]}: ${TXT[v]}`)}
  for(const b of $('brush').children)b.setAttribute('aria-pressed',b.dataset.b===brush);
  $('undo').disabled=!undo.length;const left=slots.filter(q=>!m[q.k]).length;
- if(!busy)$('msg').textContent=note||(left?`${left} of ${slots.length} slots not marked.`:'Every slot marked.')+(draft[me]&&URL_?' Not sent yet.':'')+(URL_?'':" Shared saving isn't switched on yet, so these stay on this phone.")}
+ if(!busy)$('msg').textContent=note||(left?`${left} of ${slots.length} slots not marked.`:'Every slot marked.')+(live(me)&&URL_?' Not sent yet.':'')+(URL_?'':" Shared saving isn't switched on yet, so these stay on this phone.")}
 let busy=false,note='';
 function set(keys,v){const old={...marks(me)},m={...old};undo.push([me,old]);if(undo.length>30)undo.shift();for(const k of keys)v?m[k]=v:delete m[k];put(m)}
-function put(m){draft[me]=m;store.set('draft',draft);note='';sel=null;render()}
+function put(m){draft[me]={m,at:stamp()};store.set('draft',draft);note='';sel=null;render()}
 const keys=f=>slots.filter(f).map(q=>q.k);
 
 $('names').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;me=b.dataset.n;store.set('by',me);store.set('dateName',true);undo=[];note='';paint();$('names').querySelector(`[data-n="${me}"]`).focus()});
@@ -166,8 +170,8 @@ function take(j){server={dates:j.dates||{},seen:j.seen||{}};store.set('dcache',s
 async function load(){if(!URL_){sync('Shared saving is not switched on yet. Dates stay on this phone.');return}try{take(await call());render()}catch(e){sync("Can't reach the shared sheet. Showing the last dates this phone saw.")}}
 $('send').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const name=me,m=marks(name),out={};for(const q of slots)if(m[q.k])out[q.k]=m[q.k];
  if(!URL_){note="Saved on this phone only. Shared saving isn't switched on yet.";paint();return}
- busy=true;$('msg').textContent='Sending.';const was=JSON.stringify(draft[name]);
- try{take(await call({action:'dates',name,slots:out}));if(JSON.stringify(draft[name])===was){delete draft[name];store.set('draft',draft)}note='Sent. Change them and send again any time.'}
+ busy=true;$('msg').textContent='Sending.';const was=draft[name]?.at;
+ try{take(await call({action:'dates',name,slots:out}));if(draft[name]?.at===was){delete draft[name];store.set('draft',draft)}note='Sent. Change them and send again any time.'}
  catch(x){note=x.server?x.message:'No connection. Your dates are safe on this phone. Try again when you have signal.'}
  busy=false;render()});
 build();render();load();
